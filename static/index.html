@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HashTagger — AI Viral Social Growth Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f5f3ff', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .tab-active { border-bottom: 2px solid #a855f7; color: #c084fc; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/60 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center font-black text-xl shadow-lg shadow-purple-500/20">#</div>
+        <div>
+          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-purple-400 to-indigo-300 bg-clip-text text-transparent">HashTagger</span>
+          <span class="ml-2 text-xs uppercase px-2 py-0.5 rounded-full bg-purple-900/50 text-purple-300 border border-purple-700/50">GitHub Pages Edition</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <button id="btnSettings" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span>⚙️ API Keys (Optional)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+
+    <!-- Left Column: Input Form (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+      
+      <!-- API Key Modal / Drawer -->
+      <div id="settingsPanel" class="hidden glass rounded-2xl p-4 space-y-3 border-purple-500/30">
+        <div class="flex justify-between items-center text-sm font-semibold text-purple-300">
+          <span>Optional API Keys (Stored locally in browser)</span>
+          <button id="btnCloseSettings" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <p class="text-xs text-slate-400">Leave blank to use the built-in free rule engine, or supply your free Google Gemini / Groq key for full LLM generation.</p>
+        <div class="space-y-2">
+          <input type="password" id="geminiKey" placeholder="Gemini API Key (Google AI Studio)" class="w-full text-xs px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 focus:outline-none focus:border-purple-500">
+          <input type="password" id="groqKey" placeholder="Groq API Key (Groq Console)" class="w-full text-xs px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 focus:outline-none focus:border-purple-500">
+        </div>
+      </div>
+
+      <!-- Input Card -->
+      <div class="glass rounded-2xl p-6 shadow-xl space-y-5">
+        <h2 class="text-base font-semibold text-slate-200 flex items-center gap-2">
+          <span>📝 Source Content</span>
+        </h2>
+
+        <!-- URL Quick Scrape Bar -->
+        <div class="space-y-1">
+          <label class="text-xs text-slate-400 font-medium">Scrape from any URL (Free via Jina Reader)</label>
+          <div class="flex gap-2">
+            <input type="url" id="urlInput" placeholder="https://example.com/article" class="flex-1 text-sm px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500 transition">
+            <button id="btnScrape" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-900/40 transition">
+              Fetch
+            </button>
+          </div>
+        </div>
+
+        <!-- Raw Text Input -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs text-slate-400">
+            <label class="font-medium">Or Paste Draft / Ideas</label>
+            <span id="charCount">0 words</span>
+          </div>
+          <textarea id="contentInput" rows="8" placeholder="Paste your article, thoughts, product release notes, or raw draft here..." class="w-full text-sm p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500 transition resize-y"></textarea>
+        </div>
+
+        <!-- Tone Selector -->
+        <div class="space-y-2">
+          <label class="text-xs text-slate-400 font-medium">Tone of Voice</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" class="tone-btn active px-3 py-2 rounded-lg border border-purple-500/50 bg-purple-950/40 text-purple-200 font-medium" data-tone="bold">🔥 Bold & Hooky</button>
+            <button type="button" class="tone-btn px-3 py-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 font-medium" data-tone="professional">💼 Professional</button>
+            <button type="button" class="tone-btn px-3 py-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 font-medium" data-tone="casual">⚡ Casual & Witty</button>
+            <button type="button" class="tone-btn px-3 py-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 font-medium" data-tone="educational">📚 Educational</button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="btnGenerate" class="w-full py-3 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-600/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+          <span id="genBtnText">✨ Generate Social Pack & Hashtags</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Generated Output Tabs (7 cols) -->
+    <div class="lg:col-span-7 flex flex-col space-y-4">
+      
+      <!-- Output Header Tabs -->
+      <div class="flex border-b border-slate-800 text-sm font-medium overflow-x-auto space-x-6">
+        <button class="tab-btn tab-active pb-3" data-tab="twitter">🐦 Twitter / X</button>
+        <button class="tab-btn pb-3 text-slate-400 hover:text-slate-200" data-tab="linkedin">💼 LinkedIn</button>
+        <button class="tab-btn pb-3 text-slate-400 hover:text-slate-200" data-tab="instagram">📸 Instagram</button>
+        <button class="tab-btn pb-3 text-slate-400 hover:text-slate-200" data-tab="matrix">🏷️ Hashtag Cloud</button>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div id="outputContainer" class="flex-1 glass rounded-2xl p-6 relative min-h-[460px]">
+
+        <!-- Placeholder State -->
+        <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center p-8 text-slate-500">
+          <div class="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center text-3xl mb-4 border border-slate-800">✨</div>
+          <p class="font-medium text-slate-300">Ready to transform your content</p>
+          <p class="text-xs text-slate-500 max-w-sm mt-1">Paste an article URL or text on the left and hit generate to get instant multi-platform posts and optimized hashtags.</p>
+        </div>
+
+        <!-- Twitter View -->
+        <div id="tabTwitter" class="tab-panel hidden space-y-5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold uppercase text-purple-400 tracking-wider">Hook Tweet & Thread</span>
+            <button onclick="copyToClipboard('twThreadContent', this)" class="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Copy All</button>
+          </div>
+          <div id="twHookCard" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="text-xs text-purple-400 font-semibold block mb-1">Hook Tweet:</span>
+            <p id="twHookText" class="text-sm text-slate-200 whitespace-pre-wrap"></p>
+          </div>
+          <div class="space-y-3" id="twThreadList"></div>
+          <div class="text-xs text-slate-400" id="twTags"></div>
+          <div id="twThreadContent" class="hidden"></div>
+        </div>
+
+        <!-- LinkedIn View -->
+        <div id="tabLinkedin" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold uppercase text-indigo-400 tracking-wider">Long-Form Post</span>
+            <button onclick="copyToClipboard('liFullPost', this)" class="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Copy Post</button>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <div id="liHeadline" class="font-bold text-slate-100 text-sm"></div>
+            <div id="liBody" class="text-sm text-slate-300 whitespace-pre-wrap leading-relaxed"></div>
+            <div id="liCta" class="text-sm text-purple-300 italic font-medium"></div>
+            <div id="liTags" class="text-xs text-indigo-400 pt-2 font-mono"></div>
+          </div>
+          <div id="liFullPost" class="hidden"></div>
+        </div>
+
+        <!-- Instagram View -->
+        <div id="tabInstagram" class="tab-panel hidden space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold uppercase text-pink-400 tracking-wider">Visual Caption & Tiered Tags</span>
+            <button onclick="copyToClipboard('igFullContent', this)" class="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Copy Caption</button>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <div id="igCaption" class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed"></div>
+            <div class="pt-3 border-t border-slate-800 space-y-2 text-xs">
+              <div><span class="text-slate-400 font-semibold">High Reach:</span> <span id="igHighReach" class="text-pink-400 font-mono"></span></div>
+              <div><span class="text-slate-400 font-semibold">Niche:</span> <span id="igNiche" class="text-purple-400 font-mono"></span></div>
+            </div>
+          </div>
+          <div id="igFullContent" class="hidden"></div>
+        </div>
+
+        <!-- Hashtag Matrix View -->
+        <div id="tabMatrix" class="tab-panel hidden space-y-5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold uppercase text-emerald-400 tracking-wider">Hashtag Cloud Matrix</span>
+            <button onclick="copyToClipboard('matrixAll', this)" class="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Copy All Tags</button>
+          </div>
+          
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-semibold text-slate-400 block mb-2">🔥 Trending & High Volume:</span>
+              <div id="matrixTrending" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <span class="text-xs font-semibold text-slate-400 block mb-2">🎯 Targeted & Niche:</span>
+              <div id="matrixNiche" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+          <div id="matrixAll" class="hidden"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let activeTone = "bold";
+    let activeBundle = null;
+
+    // Load keys from localStorage
+    document.getElementById("geminiKey").value = localStorage.getItem("ht_gemini_key") || "";
+    document.getElementById("groqKey").value = localStorage.getItem("ht_groq_key") || "";
+
+    document.getElementById("geminiKey").addEventListener("change", (e) => localStorage.setItem("ht_gemini_key", e.target.value.trim()));
+    document.getElementById("groqKey").addEventListener("change", (e) => localStorage.setItem("ht_groq_key", e.target.value.trim()));
+
+    // Toggle Settings
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      document.getElementById("settingsPanel").classList.toggle("hidden");
+    });
+    document.getElementById("btnCloseSettings").addEventListener("click", () => {
+      document.getElementById("settingsPanel").classList.add("hidden");
+    });
+
+    // Word Counter
+    const contentInput = document.getElementById("contentInput");
+    contentInput.addEventListener("input", () => {
+      const words = contentInput.value.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById("charCount").textContent = `${words} words`;
+    });
+
+    // Tone Buttons
+    document.querySelectorAll(".tone-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tone-btn").forEach(b => {
+          b.classList.remove("active", "border-purple-500/50", "bg-purple-950/40", "text-purple-200");
+          b.classList.add("border-slate-800", "bg-slate-900", "text-slate-400");
+        });
+        btn.classList.add("active", "border-purple-500/50", "bg-purple-950/40", "text-purple-200");
+        btn.classList.remove("border-slate-800", "bg-slate-900", "text-slate-400");
+        activeTone = btn.dataset.tone;
+      });
+    });
+
+    // Tab Buttons
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("tab-active");
+          b.classList.add("text-slate-400");
+        });
+        btn.classList.add("tab-active");
+        btn.classList.remove("text-slate-400");
+
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        if (target === "twitter") document.getElementById("tabTwitter").classList.remove("hidden");
+        if (target === "linkedin") document.getElementById("tabLinkedin").classList.remove("hidden");
+        if (target === "instagram") document.getElementById("tabInstagram").classList.remove("hidden");
+        if (target === "matrix") document.getElementById("tabMatrix").classList.remove("hidden");
+      });
+    });
+
+    // Scrape URL Handler
+    document.getElementById("btnScrape").addEventListener("click", async () => {
+      let url = document.getElementById("urlInput").value.trim();
+      if (!url) return alert("Please enter a valid URL.");
+      if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+
+      const btn = document.getElementById("btnScrape");
+      btn.textContent = "Fetching...";
+      btn.disabled = true;
+
+      try {
+        // Try backend API first if running locally
+        try {
+          const res = await fetch("/api/scrape", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            contentInput.value = data.text;
+            contentInput.dispatchEvent(new Event("input"));
+            return;
+          }
+        } catch (_) {}
+
+        // Fallback for GitHub Pages: Direct fetch via Jina Reader
+        const jinaRes = await fetch(`https://r.jina.ai/${url}`);
+        if (!jinaRes.ok) throw new Error("Could not fetch URL directly. Please paste text.");
+        const text = await jinaRes.text();
+        contentInput.value = text.slice(0, 4000);
+        contentInput.dispatchEvent(new Event("input"));
+      } catch (err) {
+        alert("Scraping notice: Direct browser CORS restriction on this domain. Please copy and paste the text into the box below!");
+      } finally {
+        btn.textContent = "Fetch";
+        btn.disabled = false;
+      }
+    });
+
+    // Client-side rule engine fallback for GitHub Pages (100% free offline)
+    function generateOfflineBundle(text, tone) {
+      const clean = text.replace(/[^a-zA-Z0-9\s]/g, ' ');
+      const words = clean.split(/\s+/)
+        .filter(w => w.length > 3 && !['that', 'with', 'from', 'this', 'have', 'were', 'will', 'your', 'about', 'more', 'their', 'which', 'there', 'they', 'what', 'when'].includes(w.toLowerCase()))
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+
+      const counts = {};
+      words.forEach(w => counts[w] = (counts[w] || 0) + 1);
+      const topWords = Object.keys(counts).sort((a,b) => counts[b] - counts[a]).slice(0, 12);
+      const tags = topWords.length > 0 ? topWords.map(w => `#${w}`) : ["#Growth", "#Tech", "#Startup", "#Automation", "#AI"];
+
+      const summary = text.trim().split("\n")[0].slice(0, 160) || "Essential insights and strategic takeaways.";
+      const sample = text.trim().split(/\s+/).slice(0, 25).join(" ");
+
+      return {
+        summary: summary,
+        twitter: {
+          hook_tweet: `🚨 Most people overlook this:\n\n${sample}...\n\nA short breakdown 👇`,
+          thread: [
+            `1/ The core challenge:\n${sample}`,
+            `2/ Why this matters:\nLeveraging focus and execution beats over-engineering every time.`,
+            `3/ Key takeaway:\nIterate fast, validate directly with real users, and cut the friction.`,
+            `4/ Found this valuable? Bookmark for later & share your perspective below.`
+          ],
+          hashtags: tags.slice(0, 3)
+        },
+        linkedin: {
+          headline: `The unspoken truth about ${topWords[0] || 'modern strategy'}:`,
+          body: `Here is what the best teams do differently:\n\n• Focus on core utility rather than complex setups\n• Automate repetitive workflows from Day 1\n• Deliver measurable value upfront\n\n${sample}...\n\nSimplifying your approach is usually the competitive advantage.`,
+          cta: "What has been your biggest learning here? Let's discuss in the comments.",
+          hashtags: tags.slice(0, 5)
+        },
+        instagram: {
+          caption: `💡 Quick perspective shift:\n\n${summary}\n\nDouble tap if you agree. Save this for your next project session 📌`,
+          hashtags_high_reach: tags.slice(0, 4),
+          hashtags_niche: tags.slice(4, 8)
+        },
+        hashtag_matrix: {
+          trending: tags.slice(0, 5),
+          niche: tags.slice(5, 10),
+          all_combined: tags.join(" ")
+        }
+      };
+    }
+
+    // Direct Gemini API call for client-side execution
+    async function callGeminiDirect(key, content, tone) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+      const systemPrompt = `You are HashTagger: an elite AI copywriter and social media growth strategist. Return STRICT JSON matching: {"summary":"","twitter":{"hook_tweet":"","thread":[],"hashtags":[]},"linkedin":{"headline":"","body":"","cta":"","hashtags":[]},"instagram":{"caption":"","hashtags_high_reach":[],"hashtags_niche":[]},"hashtag_matrix":{"trending":[],"niche":[],"all_combined":""}}`;
+      const prompt = `${systemPrompt}\n\nTone: ${tone}\n\nContent:\n${content.slice(0, 5000)}`;
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      if (!res.ok) throw new Error("Gemini API error " + res.status);
+      const data = await res.json();
+      return JSON.parse(data.candidates[0].content.parts[0].text);
+    }
+
+    // Generate Bundle
+    document.getElementById("btnGenerate").addEventListener("click", async () => {
+      const content = contentInput.value.trim();
+      if (!content) return alert("Please provide some text or scrape a URL first.");
+
+      const btn = document.getElementById("btnGenerate");
+      const btnText = document.getElementById("genBtnText");
+      btn.disabled = true;
+      btnText.textContent = "⏳ Synthesizing Hooks & Tags...";
+
+      const geminiKey = localStorage.getItem("ht_gemini_key");
+      const groqKey = localStorage.getItem("ht_groq_key");
+
+      try {
+        // 1. Try local backend if available
+        try {
+          const res = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content, tone: activeTone, gemini_key: geminiKey, groq_key: groqKey })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            activeBundle = data.bundle;
+            renderBundle(activeBundle);
+            return;
+          }
+        } catch (_) {}
+
+        // 2. Client-side Gemini if key provided
+        if (geminiKey) {
+          try {
+            activeBundle = await callGeminiDirect(geminiKey, content, activeTone);
+            renderBundle(activeBundle);
+            return;
+          } catch (e) {
+            console.warn("Client Gemini failed, using offline engine:", e);
+          }
+        }
+
+        // 3. Fallback: Client-side offline engine (Instant, 100% Free on GitHub Pages)
+        activeBundle = generateOfflineBundle(content, activeTone);
+        renderBundle(activeBundle);
+      } catch (err) {
+        alert("Generation error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = "✨ Generate Social Pack & Hashtags";
+      }
+    });
+
+    function renderBundle(b) {
+      document.getElementById("emptyState").classList.add("hidden");
+
+      // Twitter
+      const tw = b.twitter || {};
+      document.getElementById("twHookText").textContent = tw.hook_tweet || "";
+      const threadList = document.getElementById("twThreadList");
+      threadList.innerHTML = "";
+      (tw.thread || []).forEach((t, i) => {
+        const div = document.createElement("div");
+        div.className = "p-3 rounded-lg bg-slate-900 border border-slate-800 text-sm text-slate-300";
+        div.innerHTML = `<span class="text-xs font-semibold text-purple-400 block mb-1">Tweet ${i+1}:</span>${t}`;
+        threadList.appendChild(div);
+      });
+      document.getElementById("twTags").textContent = (tw.hashtags || []).join(" ");
+      document.getElementById("twThreadContent").textContent = `${tw.hook_tweet}\n\n` + (tw.thread || []).join("\n\n") + `\n\n${(tw.hashtags || []).join(" ")}`;
+
+      // LinkedIn
+      const li = b.linkedin || {};
+      document.getElementById("liHeadline").textContent = li.headline || "";
+      document.getElementById("liBody").textContent = li.body || "";
+      document.getElementById("liCta").textContent = li.cta || "";
+      document.getElementById("liTags").textContent = (li.hashtags || []).join(" ");
+      document.getElementById("liFullPost").textContent = `${li.headline}\n\n${li.body}\n\n${li.cta}\n\n${(li.hashtags || []).join(" ")}`;
+
+      // Instagram
+      const ig = b.instagram || {};
+      document.getElementById("igCaption").textContent = ig.caption || "";
+      document.getElementById("igHighReach").textContent = (ig.hashtags_high_reach || []).join(" ");
+      document.getElementById("igNiche").textContent = (ig.hashtags_niche || []).join(" ");
+      document.getElementById("igFullContent").textContent = `${ig.caption}\n\n${(ig.hashtags_high_reach || []).join(" ")} ${(ig.hashtags_niche || []).join(" ")}`;
+
+      // Matrix
+      const matrix = b.hashtag_matrix || {};
+      const tDiv = document.getElementById("matrixTrending");
+      const nDiv = document.getElementById("matrixNiche");
+      tDiv.innerHTML = "";
+      nDiv.innerHTML = "";
+
+      (matrix.trending || []).forEach(tag => {
+        const chip = document.createElement("span");
+        chip.className = "px-2.5 py-1 rounded-full text-xs bg-purple-950/70 border border-purple-800/60 text-purple-300 cursor-pointer hover:bg-purple-900 transition";
+        chip.textContent = tag;
+        chip.onclick = () => copyText(tag, chip);
+        tDiv.appendChild(chip);
+      });
+
+      (matrix.niche || []).forEach(tag => {
+        const chip = document.createElement("span");
+        chip.className = "px-2.5 py-1 rounded-full text-xs bg-indigo-950/70 border border-indigo-800/60 text-indigo-300 cursor-pointer hover:bg-indigo-900 transition";
+        chip.textContent = tag;
+        chip.onclick = () => copyText(tag, chip);
+        nDiv.appendChild(chip);
+      });
+
+      document.getElementById("matrixAll").textContent = matrix.all_combined || "";
+
+      // Ensure active tab is visible
+      const activeTabBtn = document.querySelector(".tab-btn.tab-active");
+      if (activeTabBtn) activeTabBtn.click();
+    }
+
+    function copyToClipboard(elementId, btn) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied! ✓";
+        setTimeout(() => btn.textContent = orig, 1500);
+      });
+    }
+
+    function copyText(text, elem) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = elem.textContent;
+        elem.textContent = "Copied! ✓";
+        setTimeout(() => elem.textContent = orig, 1000);
+      });
+    }
+  </script>
+</body>
+</html>
